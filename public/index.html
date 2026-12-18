@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClearFetch — Save videos in crisp up to 4K</title>
+  <meta name="description" content="The fastest, cleanest local video studio for YouTube, X, Instagram, TikTok, and more. Paste a link, pick your resolution, and save up to 4K." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=10" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233b82f6'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M16 8v11m0 0-4.5-4.5M16 19l4.5-4.5M9.5 23.5h13' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div class="bg-atmosphere" aria-hidden="true">
+    <div class="bg-glow bg-glow-cyan"></div>
+    <div class="bg-glow bg-glow-violet"></div>
+    <div class="bg-glow bg-glow-bottom"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <div class="page-shell">
+    <!-- Floating Navigation Bar -->
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="ClearFetch home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4v11" />
+            <path d="m7.5 11 4.5 4.5 4.5-4.5" />
+            <path d="M5 19.5h14" />
+          </svg>
+        </span>
+        <span class="brand-name">ClearFetch</span>
+      </a>
+
+      <nav class="topnav" aria-label="Primary navigation">
+        <a href="#features" class="nav-link">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
+          <span>Features</span>
+        </a>
+        <a href="#platforms" class="nav-link">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <span>Supported Platforms</span>
+        </a>
+        <button type="button" id="navSetupBtn" class="nav-link nav-btn">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+          <span>Local Engine</span>
+        </button>
+        <a href="#footer" class="nav-link">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
+          <span>Contact</span>
+        </a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="enginePill" class="status-pill status-checking" type="button" title="View local engine status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="enginePillText">Checking…</span>
+        </button>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle color theme" title="Toggle light/dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="eyebrow">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" class="eyebrow-bolt" aria-hidden="true"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8Z"/></svg>
+          <span>Lossless 4K &amp; 60fps</span>
+          <span class="eyebrow-sep">·</span>
+          <span>100% Free &amp; Ad-Free</span>
+        </div>
+
+        <h1>Save any video in crisp <span class="accent-gradient">up to 4K.</span></h1>
+        <p class="subtitle">
+          The fastest, cleanest video studio for YouTube, X, Instagram, TikTok, and more.<br class="br-desktop" />
+          Just paste a link, pick your resolution, and save in seconds.
+        </p>
+
+        <!-- Outer Glass Console Frame -->
+        <div class="console-frame">
+          <form id="fetchForm" class="url-form" autocomplete="off" novalidate>
+            <div class="url-bar-gradient">
+              <div class="url-bar" id="urlBar">
+                <span class="url-leading-icon" id="leadingIcon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                  </svg>
+                </span>
+                <span id="detectedBadge" class="detected-badge hidden" aria-live="polite"></span>
+                <input
+                  id="urlInput"
+                  type="url"
+                  inputmode="url"
+                  placeholder="Paste a video link from YouTube, X, Instagram, TikTok…"
+                  aria-label="Video URL"
+                  spellcheck="false"
+                />
+                <button id="clearBtn" class="inline-icon-btn hidden" type="button" aria-label="Clear link" title="Clear">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+                <button id="pasteBtn" class="paste-btn" type="button" title="Paste from clipboard">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="2" width="6" height="4" rx="1" />
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                  </svg>
+                  <span>Paste</span>
+                  <kbd class="kbd-hint" id="pasteKbd">Ctrl V</kbd>
+                </button>
+                <button id="fetchBtn" class="fetch-btn" type="submit">
+                  <span class="fetch-btn-label">Fetch Video</span>
+                  <svg class="fetch-btn-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14m-6-6 6 6-6 6" />
+                  </svg>
+                  <span class="spinner hidden" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+            <p id="formError" class="form-error hidden" role="alert"></p>
+          </form>
+
+          <!-- Interactive Quality Preset Pills -->
+          <div class="preset-row" role="group" aria-label="Preferred output quality">
+            <button type="button" class="preset-chip active" data-preset="auto">
+              <span class="preset-ico ico-amber" aria-hidden="true">⚡</span>
+              <span>Auto-Detect</span>
+            </button>
+            <button type="button" class="preset-chip" data-preset="2160">
+              <span class="preset-ico ico-cyan" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 10h2m-1 0v4m5-4-2 4h3"/></svg>
+              </span>
+              <span>4K (2160p)</span>
+            </button>
+            <button type="button" class="preset-chip" data-preset="1080">
+              <span class="preset-ico ico-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M8 10v4m4-4v4m4-4v4"/></svg>
+              </span>
+              <span>1080p</span>
+            </button>
+            <button type="button" class="preset-chip" data-preset="audio">
+              <span class="preset-ico ico-violet" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </span>
+              <span>Audio (MP3)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Supported Platforms Strip (Authentic Brand Icons) -->
+        <div id="platforms" class="platform-row" aria-label="Supported platforms">
+          <span class="supports-label">Supports:</span>
+          <button type="button" class="platform-chip" data-example="https://www.youtube.com/watch?v=">
+            <span class="p-dot p-yt" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </span>
+            <span>YouTube</span>
+          </button>
+          <button type="button" class="platform-chip" data-example="https://x.com/">
+            <span class="p-dot p-x" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </span>
+            <span>X (Twitter)</span>
+          </button>
+          <button type="button" class="platform-chip" data-example="https://www.instagram.com/reel/">
+            <span class="p-dot p-ig" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </span>
+            <span>Instagram</span>
+          </button>
+          <button type="button" class="platform-chip" data-example="https://www.tiktok.com/">
+            <span class="p-dot p-tt" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+            </span>
+            <span>TikTok</span>
+          </button>
+          <button type="button" class="platform-chip" data-example="https://www.reddit.com/">
+            <span class="p-dot p-rd" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg>
+            </span>
+            <span>Reddit</span>
+          </button>
+          <button type="button" class="platform-chip" data-example="https://vimeo.com/">
+            <span class="p-dot p-vm" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M23.977 6.416c-.105 2.338-1.739 5.543-4.894 9.609-3.268 4.247-6.026 6.37-8.29 6.37-1.409 0-2.578-1.294-3.553-3.881L5.322 11.4C4.603 8.816 3.834 7.522 3.01 7.522c-.179 0-.806.378-1.881 1.132L0 7.197a315.065 315.065 0 0 0 3.501-3.128C5.08 2.701 6.266 1.984 7.055 1.91c1.867-.18 3.016 1.1 3.447 3.838.465 2.953.789 4.789.971 5.507.539 2.45 1.131 3.674 1.776 3.674.502 0 1.256-.796 2.265-2.385 1.004-1.589 1.54-2.797 1.612-3.628.144-1.371-.395-2.061-1.614-2.061-.574 0-1.167.121-1.777.391 1.186-3.868 3.434-5.757 6.762-5.637 2.473.06 3.628 1.664 3.493 4.797l-.013.01z"/></svg>
+            </span>
+            <span>Vimeo</span>
+          </button>
+          <button type="button" class="platform-chip" data-example="https://www.facebook.com/">
+            <span class="p-dot p-fb" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            </span>
+            <span>Facebook</span>
+          </button>
+          <button type="button" class="platform-chip chip-more" data-example="https://">
+            <span>+ Direct .mp4 / more ↗</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Setup Card -->
+      <section id="setupCard" class="card setup-card hidden" aria-live="polite">
+        <div class="setup-header">
+          <div>
+            <h2 id="setupTitle">One-time local setup</h2>
+            <p id="setupDesc" class="muted">
+              ClearFetch uses open-source <code>yt-dlp</code> and <code>ffmpeg</code> locally on your computer to fetch social media links and merge 4K video + audio. Direct <code>.mp4</code>/<code>.webm</code> links work right away.
+            </p>
+          </div>
+          <div class="setup-header-actions">
+            <button id="recheckBtn" class="secondary-btn" type="button">Re-check</button>
+            <button id="closeSetupBtn" class="inline-icon-btn" type="button" aria-label="Hide setup panel">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="engine-grid">
+          <div class="engine-item" id="ytdlpStatusRow">
+            <span class="engine-dot"></span>
+            <div>
+              <strong>yt-dlp</strong>
+              <span id="ytdlpStatusText" class="muted-sm">Not detected</span>
+            </div>
+          </div>
+          <div class="engine-item" id="ffmpegStatusRow">
+            <span class="engine-dot"></span>
+            <div>
+              <strong>ffmpeg</strong>
+              <span id="ffmpegStatusText" class="muted-sm">Not detected (needed for 4K / MP3)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="os-tabs" role="tablist" aria-label="Operating system">
+          <button class="os-tab active" data-os="windows" type="button" role="tab">Windows</button>
+          <button class="os-tab" data-os="macos" type="button" role="tab">macOS</button>
+          <button class="os-tab" data-os="linux" type="button" role="tab">Linux</button>
+        </div>
+
+        <div class="cmd-box">
+          <code id="installCmd">winget install yt-dlp.yt-dlp Gyan.FFmpeg</code>
+          <button id="copyCmdBtn" class="copy-btn" type="button">Copy</button>
+        </div>
+        <p class="setup-footnote">
+          After installing, click <strong>Re-check</strong> above — no server restart required. You can also drop <code>yt-dlp</code> and <code>ffmpeg</code> inside the project's <code>bin/</code> folder.
+        </p>
+      </section>
+
+      <!-- Result & Resolution Picker Card -->
+      <section id="resultCard" class="card result-card hidden" aria-live="polite">
+        <div class="media-preview">
+          <div class="thumb-wrap">
+            <img id="previewThumb" alt="" referrerpolicy="no-referrer" class="hidden" />
+            <div id="thumbFallback" class="thumb-fallback" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="3" />
+                <path d="m10 9.5 5 2.5-5 2.5v-5Z" />
+              </svg>
+            </div>
+            <span id="durationBadge" class="duration-badge hidden"></span>
+          </div>
+
+          <div class="media-meta">
+            <div class="meta-top">
+              <span id="resultPlatformBadge" class="platform-tag"></span>
+              <span id="liveBadge" class="live-tag hidden">LIVE</span>
+              <button id="dismissResultBtn" class="inline-icon-btn meta-dismiss-btn" type="button" aria-label="Close video and start over" title="Clear &amp; paste new link">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <h2 id="videoTitle" class="video-title"></h2>
+            <p id="videoSubmeta" class="video-submeta"></p>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="segmented" role="tablist" aria-label="Download type">
+            <button id="modeVideoBtn" class="seg-btn active" type="button" role="tab" aria-selected="true">Video</button>
+            <button id="modeAudioBtn" class="seg-btn" type="button" role="tab" aria-selected="false">Audio only</button>
+          </div>
+
+          <div id="containerGroup" class="container-group" aria-label="File format">
+            <span class="group-label">Format</span>
+            <button class="fmt-pill active" data-container="mp4" type="button">MP4</button>
+            <button class="fmt-pill" data-container="mkv" type="button">MKV</button>
+            <button class="fmt-pill" data-container="webm" type="button">WEBM</button>
+            <button class="fmt-pill" data-container="best" type="button">Best</button>
+          </div>
+        </div>
+
+        <div id="qualitySection" class="quality-section">
+          <div class="section-head">
+            <span id="qualityHeading">Choose resolution</span>
+            <span id="mergeHint" class="merge-hint hidden">Requires ffmpeg for merging</span>
+          </div>
+          <div id="qualityGrid" class="quality-grid" role="radiogroup" aria-label="Available qualities"></div>
+        </div>
+
+        <div class="download-action-row">
+          <button id="downloadBtn" class="download-btn" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v11" />
+              <path d="m7.5 11 4.5 4.5 4.5-4.5" />
+              <path d="M5 19.5h14" />
+            </svg>
+            <span id="downloadBtnLabel">Download</span>
+          </button>
+        </div>
+
+        <!-- Progress Panel -->
+        <div id="progressPanel" class="progress-panel hidden" aria-live="polite">
+          <div class="progress-top">
+            <div class="progress-status-wrap">
+              <span id="progressStage" class="progress-stage">Preparing…</span>
+              <span id="progressDetail" class="progress-detail"></span>
+            </div>
+            <div class="progress-right">
+              <span id="progressPct" class="progress-pct">0%</span>
+              <button id="cancelBtn" class="link-btn danger" type="button">Cancel</button>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div id="readyActions" class="ready-actions hidden">
+            <span id="readyFilename" class="ready-filename"></span>
+            <div class="ready-btns">
+              <button id="newLinkBtn" class="secondary-btn" type="button">New link</button>
+              <a id="saveFileLink" class="secondary-btn save-link" href="#" download>Save file</a>
+            </div>
+          </div>
+          <p id="nextHint" class="next-hint hidden">
+            Done! Click <strong>New link</strong> above to clear this video and paste another link.
+          </p>
+        </div>
+      </section>
+
+      <!-- Recent History -->
+      <section id="historySection" class="history-section hidden">
+        <div class="history-head">
+          <h3>Recent links</h3>
+          <button id="clearHistoryBtn" class="link-btn danger" type="button">Clear all history</button>
+        </div>
+        <ul id="historyList" class="history-list"></ul>
+      </section>
+
+      <!-- 3 Small Feature Rectangle Boxes (One Row, Flush With Console Frame) -->
+      <section id="features" class="bento-grid" aria-label="Highlights">
+        <article class="bento-card bento-blue">
+          <span class="hl-icon hl-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="3" />
+              <path d="M7.5 9.5v3h2.5m0-3v5M13.5 9.5v5m0-2.5 3-2.5m-1.8 1.5 1.8 3.5" />
+            </svg>
+          </span>
+          <div class="bento-text">
+            <h3 class="hl-title">Up to 4K &amp; 60fps</h3>
+            <p class="hl-desc">Lossless video + audio merge</p>
+          </div>
+        </article>
+
+        <article class="bento-card bento-violet">
+          <span class="hl-icon hl-violet" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+            </svg>
+          </span>
+          <div class="bento-text">
+            <h3 class="hl-title">One input, many sites</h3>
+            <p class="hl-desc">YouTube, X, IG, TikTok &amp; more</p>
+          </div>
+        </article>
+
+        <article class="bento-card bento-emerald">
+          <span class="hl-icon hl-emerald" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </span>
+          <div class="bento-text">
+            <h3 class="hl-title">Private &amp; Ad-Free</h3>
+            <p class="hl-desc">100% local · Zero trackers</p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer id="footer" class="footer">
+      <div class="footer-meta">
+        <span>Built with care by <strong>Naveen</strong></span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a class="footer-email-pill" href="mailto:durgamnaveen17@gmail.com">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="m3 7 9 6 9-6" />
+          </svg>
+          <span>durgamnaveen17@gmail.com</span>
+        </a>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a class="footer-link" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Back to top ↑</a>
+      </div>
+      <p class="footer-note">
+        For personal, authorized, or public-domain / Creative Commons videos you have permission to save. Please respect creators' copyright and platform Terms of Service. ClearFetch does not bypass DRM or paywalls.
+      </p>
+      <p class="footer-copy">© 2026 ClearFetch · No ads. No tracking.</p>
+    </footer>
+  </div>
+
+  <script src="/app.js?v=10"></script>
+</body>
+</html>
