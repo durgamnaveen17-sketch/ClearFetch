@@ -7,18 +7,18 @@ A clean, minimal local web app for saving publicly accessible videos in up to **
 - **Live download progress** — real-time percentage, speed, and ETA via Server-Sent Events
 - **Direct link support** — `.mp4`, `.webm`, `.mov`, and `.m4v` links work immediately even before installing `yt-dlp`
 - **Light & dark mode** with automatic system theme detection
-- **Private & local-first** — runs on `127.0.0.1` with automatic temp-file cleanup and no ads or redirects
+- **Private & local-first** — runs locally on your machine with automatic temp-file cleanup and no ads or redirects
 
 ## Quick Start
 
-1. **Install Node.js 18+** (already verified: v24.16.0).
+1. **Install Node.js 18+**.
 2. **Start the server:**
 
    ```powershell
    npm start
    ```
 
-   Then open [http://127.0.0.1:3000](http://127.0.0.1:3000).
+   Then open the local URL printed in your terminal.
 
 3. **One-time setup for social media links & 4K merging:**
 
