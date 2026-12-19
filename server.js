@@ -25,7 +25,52 @@ const MAX_DIRECT_DOWNLOAD_BYTES = 1024 * 1024 * 1024; // 1 GB
 const MAX_CONCURRENT_JOBS = 4;
 const JOB_TTL_MS = 30 * 60 * 1000; // 30 min
 const POST_DOWNLOAD_TTL_MS = 5 * 60 * 1000; // 5 min
-const INSPECT_TIMEOUT_MS = 40 * 1000;
+const INSPECT_TIMEOUT_MS = 45 * 1000;
+const INSPECT_CACHE_TTL_MS = 10 * 60 * 1000; // 10 min
+const INSPECT_CACHE_MAX = 60;
+
+/** @type {Map<string, { at: number, payload: any }>} */
+const inspectCache = new Map();
+/** @type {Map<string, Promise<any>>} */
+const inFlightInspects = new Map();
+
+function getCachedInspect(url) {
+  const hit = inspectCache.get(url);
+  if (!hit) return null;
+  if (Date.now() - hit.at > INSPECT_CACHE_TTL_MS) {
+    inspectCache.delete(url);
+    return null;
+  }
+  return hit.payload;
+}
+
+function setCachedInspect(url, payload) {
+  if (inspectCache.size >= INSPECT_CACHE_MAX) {
+    const oldestKey = inspectCache.keys().next().value;
+    if (oldestKey) inspectCache.delete(oldestKey);
+  }
+  inspectCache.set(url, { at: Date.now(), payload });
+}
+
+// Fast YouTube availability check via oEmbed: catches deleted/404 links in ~300ms
+// instead of waiting 15-20s for yt-dlp to time out across multiple clients.
+async function checkYouTubeOembed(url) {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    const res = await fetch(
+      `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`,
+      { signal: controller.signal, headers: { 'User-Agent': 'ClearFetch/1.0' } }
+    );
+    clearTimeout(timer);
+    if (res.status === 404) {
+      return { missing: true, message: 'This YouTube video is unavailable, deleted, or private. Check that the link opens in your browser.' };
+    }
+    return { missing: false };
+  } catch {
+    return { missing: false };
+  }
+}
 
 fs.mkdirSync(DOWNLOADS_DIR, { recursive: true });
 fs.mkdirSync(CERTS_DIR, { recursive: true });
@@ -760,7 +805,7 @@ async function startDirectDownload(job, targetUrl, maxRedirects = 5) {
 // ---------------------------------------------------------------------------
 // yt-dlp metadata & download runners
 // ---------------------------------------------------------------------------
-function inspectWithYtDlp(ytdlpPath, url) {
+function runYtDlpInspectOnce(ytdlpPath, url, extraArgs) {
   return new Promise((resolve, reject) => {
     const args = [
       ...ytDlpBaseArgs(),
@@ -769,6 +814,12 @@ function inspectWithYtDlp(ytdlpPath, url) {
       '--no-warnings',
       '--skip-download',
       '--no-exec',
+      '--no-check-formats',
+      '--socket-timeout',
+      '15',
+      '--retries',
+      '2',
+      ...extraArgs,
       '--',
       url
     ];
@@ -824,35 +875,86 @@ function inspectWithYtDlp(ytdlpPath, url) {
           .split(/\r?\n/)
           .filter(Boolean)
           .pop() || 'Could not fetch video information for this link.';
-        return reject(new Error(friendlyYtDlpError(cleanErr)));
+        return reject(new Error(cleanErr));
       }
       try {
         const parsed = JSON.parse(stdout);
-        // Handle playlist/single entry wrappers gracefully
         const info = Array.isArray(parsed.entries) && parsed.entries[0] ? parsed.entries[0] : parsed;
         resolve(info);
       } catch {
-        reject(new Error('Could not parse video details from yt-dlp.'));
+        reject(new Error('Could not parse video details for this link.'));
       }
     });
   });
 }
 
+function isNonRetryableError(rawMsg) {
+  const lower = String(rawMsg).toLowerCase();
+  return (
+    lower.includes('video unavailable') ||
+    lower.includes('private video') ||
+    lower.includes('has been removed') ||
+    lower.includes('does not exist') ||
+    lower.includes('drm') ||
+    lower.includes('members-only') ||
+    lower.includes('unsupported url') ||
+    lower.includes('not found') ||
+    lower.includes('404')
+  );
+}
+
+async function inspectWithYtDlp(ytdlpPath, url, platformId) {
+  try {
+    return await runYtDlpInspectOnce(ytdlpPath, url, []);
+  } catch (firstErr) {
+    const raw = String(firstErr.message || firstErr);
+    if (isNonRetryableError(raw)) {
+      throw new Error(friendlyYtDlpError(raw));
+    }
+    // Smart fallback retry for transient player/client issues on YouTube or other platforms
+    try {
+      const fallbackArgs = platformId === 'youtube'
+        ? ['--extractor-args', 'youtube:player_client=web,mweb,android']
+        : ['--geo-bypass'];
+      return await runYtDlpInspectOnce(ytdlpPath, url, fallbackArgs);
+    } catch (secondErr) {
+      throw new Error(friendlyYtDlpError(secondErr.message || raw));
+    }
+  }
+}
+
 function friendlyYtDlpError(msg) {
-  const lower = String(msg).toLowerCase();
+  const cleaned = String(msg || '')
+    .replace(/;\s*please report this issue.*$/i, '')
+    .replace(/Confirm you are on the latest version.*$/i, '')
+    .replace(/https?:\/\/github\.com\/yt-dlp[^\s]*/gi, '')
+    .trim();
+  const lower = cleaned.toLowerCase();
   if (lower.includes('drm')) {
     return 'This video is DRM-protected and cannot be downloaded.';
   }
-  if (lower.includes('private video') || lower.includes('members-only') || lower.includes('login required') || lower.includes('sign in to confirm')) {
-    return 'This video is private, restricted, or requires signing in on the platform.';
+  if (lower.includes('failed to extract any player response')) {
+    return 'Could not load this video — it may have been removed, made private, or temporarily blocked. Check that the link opens in your browser.';
+  }
+  if (lower.includes('private video') || lower.includes('members-only') || lower.includes('login required') || lower.includes('sign in to confirm') || lower.includes('cookies')) {
+    return 'This video is private, age/region restricted, or requires signing in on the platform.';
+  }
+  if (lower.includes('429') || lower.includes('too many requests') || lower.includes('rate limit')) {
+    return 'The platform is temporarily rate-limiting requests. Please wait a moment and try again.';
   }
   if (lower.includes('unsupported url')) {
     return 'This link is not supported yet. Try pasting the direct video post URL.';
   }
-  if (lower.includes('video unavailable') || lower.includes('does not exist') || lower.includes('not found')) {
-    return 'This video is unavailable or has been removed.';
+  if (lower.includes('video unavailable') || lower.includes('does not exist') || lower.includes('not found') || lower.includes('has been removed')) {
+    return 'This video is unavailable, deleted, or private.';
   }
-  return msg.slice(0, 260);
+  if (lower.includes('ssl') || lower.includes('certificate')) {
+    return 'Secure connection (SSL) check failed. Click Re-check or restart the server to refresh Windows root certificates.';
+  }
+  if (lower.includes('timed out') || lower.includes('timeout')) {
+    return 'Connection timed out while contacting the platform. Please try again.';
+  }
+  return cleaned.slice(0, 240) || 'Could not fetch video details for this link.';
 }
 
 function startYtDlpDownload(job, binaries, options) {
@@ -865,6 +967,20 @@ function startYtDlpDownload(job, binaries, options) {
     '--no-playlist',
     '--no-warnings',
     '--no-exec',
+    '--no-mtime',
+    '--no-check-formats',
+    '--concurrent-fragments',
+    '8',
+    '--http-chunk-size',
+    '10M',
+    '--buffer-size',
+    '16K',
+    '--socket-timeout',
+    '15',
+    '--retries',
+    '3',
+    '--fragment-retries',
+    '3',
     '--restrict-filenames',
     '--progress-template',
     'download:[CFPROG]%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s',
@@ -1196,32 +1312,55 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
-      try {
-        const info = await inspectWithYtDlp(bins.ytdlp.path, check.url);
-        const { videoOptions, audioOptions } = buildQualityOptions(info, Boolean(bins.ffmpeg));
-        const duration = Number(info.duration) || 0;
+      // Return cached inspection immediately (<5ms) for repeat fetches / history loads
+      const cachedPayload = getCachedInspect(check.url);
+      if (cachedPayload) {
+        return sendJson(res, 200, { ...cachedPayload, cached: true });
+      }
 
-        return sendJson(res, 200, {
-          ok: true,
-          mode: 'ytdlp',
-          platform,
-          ffmpegAvailable: Boolean(bins.ffmpeg),
-          video: {
-            url: check.url,
-            title: String(info.title || 'Untitled video').slice(0, 240),
-            uploader: String(info.uploader || info.channel || info.creator || platform.name).slice(0, 120),
-            duration,
-            durationText: formatDuration(duration),
-            thumbnail: typeof info.thumbnail === 'string' && /^https?:\/\//i.test(info.thumbnail) ? info.thumbnail : '',
-            viewCount: Number(info.view_count) || 0,
-            uploadDate: typeof info.upload_date === 'string' && /^\d{8}$/.test(info.upload_date)
-              ? `${info.upload_date.slice(0, 4)}-${info.upload_date.slice(4, 6)}-${info.upload_date.slice(6, 8)}`
-              : '',
-            isLive: Boolean(info.is_live),
-            videoOptions,
-            audioOptions
-          }
-        });
+      try {
+        let pending = inFlightInspects.get(check.url);
+        if (!pending) {
+          pending = (async () => {
+            // Fast 300ms YouTube 404 check so deleted/private links never stall 15-20s
+            if (platform.id === 'youtube') {
+              const oembed = await checkYouTubeOembed(check.url);
+              if (oembed.missing) {
+                throw new Error(oembed.message);
+              }
+            }
+            const info = await inspectWithYtDlp(bins.ytdlp.path, check.url, platform.id);
+            const { videoOptions, audioOptions } = buildQualityOptions(info, Boolean(bins.ffmpeg));
+            const duration = Number(info.duration) || 0;
+            const payload = {
+              ok: true,
+              mode: 'ytdlp',
+              platform,
+              ffmpegAvailable: Boolean(bins.ffmpeg),
+              video: {
+                url: check.url,
+                title: String(info.title || 'Untitled video').slice(0, 240),
+                uploader: String(info.uploader || info.channel || info.creator || platform.name).slice(0, 120),
+                duration,
+                durationText: formatDuration(duration),
+                thumbnail: typeof info.thumbnail === 'string' && /^https?:\/\//i.test(info.thumbnail) ? info.thumbnail : '',
+                viewCount: Number(info.view_count) || 0,
+                uploadDate: typeof info.upload_date === 'string' && /^\d{8}$/.test(info.upload_date)
+                  ? `${info.upload_date.slice(0, 4)}-${info.upload_date.slice(4, 6)}-${info.upload_date.slice(6, 8)}`
+                  : '',
+                isLive: Boolean(info.is_live),
+                videoOptions,
+                audioOptions
+              }
+            };
+            setCachedInspect(check.url, payload);
+            return payload;
+          })();
+          inFlightInspects.set(check.url, pending);
+          pending.finally(() => inFlightInspects.delete(check.url)).catch(() => {});
+        }
+        const resultPayload = await pending;
+        return sendJson(res, 200, resultPayload);
       } catch (err) {
         return sendJson(res, 422, {
           ok: false,
@@ -1386,7 +1525,13 @@ function shutdown() {
 
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
+process.on('unhandledRejection', (err) => {
+  console.error('Unhandled promise rejection:', err && err.message ? err.message : err);
+});
 
 server.listen(PORT, HOST, () => {
   console.log(`\n  ClearFetch is running at http://${HOST}:${PORT}\n`);
+  // Pre-warm CA bundle and yt-dlp/ffmpeg detection so /api/health returns instantaneously
+  ensureCaBundle();
+  detectBinaries(true).catch(() => {});
 });
