@@ -939,8 +939,8 @@ function friendlyYtDlpError(msg) {
   if (lower.includes('private video') || lower.includes('members-only') || lower.includes('login required') || lower.includes('sign in to confirm') || lower.includes('cookies')) {
     return 'This video is private, age/region restricted, or requires signing in on the platform.';
   }
-  if (lower.includes('429') || lower.includes('too many requests') || lower.includes('rate limit')) {
-    return 'The platform is temporarily rate-limiting requests. Please wait a moment and try again.';
+  if (lower.includes('429') || lower.includes('too many requests') || lower.includes('rate limit') || lower.includes('rate-limit')) {
+    return 'This platform is temporarily rate-limiting requests from this server\'s IP (common on cloud hosts like Render). Try again shortly, or run ClearFetch locally on your home Wi-Fi.';
   }
   if (lower.includes('unsupported url')) {
     return 'This link is not supported yet. Try pasting the direct video post URL.';

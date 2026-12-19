@@ -1380,7 +1380,7 @@ code {
     padding: 12px 14px 28px;
   }
   .hero {
-    padding-top: 28px;
+    padding-top: 24px;
   }
   .br-desktop {
     display: none;
@@ -1390,17 +1390,43 @@ code {
   }
   .url-bar {
     flex-wrap: wrap;
-    padding: 8px;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
   }
-  .url-leading-icon, .detected-badge { order: 1; }
+  .url-leading-icon { display: none; }
+  .detected-badge { order: 1; }
   #clearBtn { order: 1; margin-left: auto; }
-  #urlInput { width: 100%; order: 2; padding: 8px 6px; }
-  .paste-btn { order: 3; flex: 1; justify-content: center; }
+  #urlInput {
+    order: 2;
+    flex: 1 0 100%;
+    width: 100%;
+    padding: 9px 4px;
+    font-size: 15px;
+    border-bottom: 1px solid var(--border);
+  }
+  .paste-btn {
+    order: 3;
+    flex: 1 1 0;
+    justify-content: center;
+    white-space: nowrap;
+    height: 42px;
+  }
   .kbd-hint { display: none; }
-  .fetch-btn { order: 3; flex: 1.5; min-width: 0; }
-  .media-preview, .engine-grid, .bento-card {
+  .fetch-btn {
+    order: 3;
+    flex: 1.5 1 0;
+    min-width: 0;
+    white-space: nowrap;
+    height: 42px;
+    padding: 0 16px;
+  }
+  .preset-row {
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .media-preview, .engine-grid {
     grid-template-columns: 1fr;
   }
-  .hl-title { white-space: normal; }
   .setup-header { flex-direction: column; }
 }
