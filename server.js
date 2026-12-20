@@ -936,8 +936,15 @@ function friendlyYtDlpError(msg) {
   if (lower.includes('failed to extract any player response')) {
     return 'Could not load this video — it may have been removed, made private, or temporarily blocked. Check that the link opens in your browser.';
   }
-  if (lower.includes('private video') || lower.includes('members-only') || lower.includes('login required') || lower.includes('sign in to confirm') || lower.includes('cookies')) {
-    return 'This video is private, age/region restricted, or requires signing in on the platform.';
+  if (lower.includes('private video') || lower.includes('members-only')) {
+    return 'This video is private or members-only and cannot be downloaded.';
+  }
+  if (lower.includes('login required') || lower.includes('sign in to confirm') || lower.includes('cookies')) {
+    const isCloud = Boolean(process.env.RENDER || process.env.NODE_ENV === 'production');
+    if (isCloud) {
+      return 'This platform is blocking unauthenticated requests from this cloud server\'s IP (common on Render for YouTube and Instagram, even on public videos). Run ClearFetch locally on your computer for reliable access.';
+    }
+    return 'This video is age/region restricted or requires signing in on the platform.';
   }
   if (lower.includes('429') || lower.includes('too many requests') || lower.includes('rate limit') || lower.includes('rate-limit')) {
     return 'This platform is temporarily rate-limiting requests from this server\'s IP (common on cloud hosts like Render). Try again shortly, or run ClearFetch locally on your home Wi-Fi.';
