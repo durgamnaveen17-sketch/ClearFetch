@@ -1430,3 +1430,28 @@ code {
   }
   .setup-header { flex-direction: column; }
 }
+
+
+/* Local handoff for links submitted to a deployed instance */
+.local-handoff {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.local-handoff a {
+  display: inline-block;
+  margin-left: 6px;
+  color: var(--accent);
+  font-weight: 650;
+}
+.local-handoff small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-muted);
+}
