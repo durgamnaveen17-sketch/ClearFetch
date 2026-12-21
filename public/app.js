@@ -39,6 +39,8 @@
     fetchBtnLabel: document.querySelector('.fetch-btn-label'),
     fetchSpinner: document.querySelector('.fetch-btn .spinner'),
     formError: $('formError'),
+    localHandoff: $('localHandoff'),
+    localHandoffLink: $('localHandoffLink'),
 
     setupCard: $('setupCard'),
     setupTitle: $('setupTitle'),
@@ -167,6 +169,7 @@
   }
 
   function showError(msg) {
+    if (els.localHandoff) els.localHandoff.classList.add('hidden');
     if (!msg) {
       els.formError.textContent = '';
       els.formError.classList.add('hidden');
@@ -281,6 +284,16 @@
     }
 
     showError('');
+    const sourceHost = window.location.hostname.toLowerCase();
+    const isLocalApp = sourceHost === 'localhost' || sourceHost === '127.0.0.1' || sourceHost === '[::1]';
+    const requestedPlatform = detectPlatformClient(raw);
+    if (!isLocalApp && requestedPlatform && ['youtube', 'instagram'].includes(requestedPlatform.id)) {
+      const localUrl = new URL('http://127.0.0.1:3000/');
+      localUrl.searchParams.set('url', raw);
+      els.localHandoffLink.href = localUrl.toString();
+      els.localHandoff.classList.remove('hidden');
+      return;
+    }
     setFetching(true);
     closeActiveStream();
 
@@ -895,4 +908,10 @@
   updateInputUI();
   renderHistory();
   checkHealth(false);
+  const handoffUrl = new URL(window.location.href).searchParams.get('url');
+  if (handoffUrl && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname === '[::1]')) {
+    els.urlInput.value = handoffUrl;
+    updateInputUI();
+    handleInspect(handoffUrl);
+  }
 })();
