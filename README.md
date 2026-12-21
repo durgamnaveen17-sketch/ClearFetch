@@ -55,3 +55,10 @@ clearfetch/
 ## Responsible Use
 
 ClearFetch is intended for personal, authorized, or public-domain / Creative Commons content that you have permission to download. Please respect creators' copyright and platform Terms of Service. It does **not** bypass DRM, paywalls, or private-account restrictions.
+
+
+## Use the local engine from a deployed page
+
+A deployed ClearFetch page can hand a YouTube or Instagram URL to the local ClearFetch app on your computer. Install and start ClearFetch locally first (the default local address is `http://127.0.0.1:3000/`). Then paste the link into the deployed page and choose **Open local ClearFetch**. The URL is passed directly to your local app, so media requests and downloads run from your computer rather than the cloud server.
+
+This handoff does not make a platform permit a download or bypass a block. Availability still depends on the platform, the content, your network, and your permission to download it. The deployed page does not send the URL to its own download API for YouTube or Instagram links.
